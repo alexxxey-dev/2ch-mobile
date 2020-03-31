@@ -3,18 +3,22 @@ package com.example.a2ch.adapters
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Filter
+import android.widget.Filterable
 import androidx.databinding.DataBindingUtil
-import androidx.lifecycle.ViewModel
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.a2ch.databinding.ThreadRowBinding
 import com.example.a2ch.models.category.Thread
-import com.example.a2ch.ui.category.CategoryViewModel
+import com.example.a2ch.ui.threads.CategoryViewModel
 import kotlinx.android.synthetic.main.thread_row.view.*
+import java.util.*
+import kotlin.collections.ArrayList
 
 class ThreadListAdapter(private val viewModel: CategoryViewModel) :
-    RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+    RecyclerView.Adapter<RecyclerView.ViewHolder>(), Filterable {
     private val items = ArrayList<Thread>()
+    private var itemsFull = ArrayList<Thread>()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -31,12 +35,43 @@ class ThreadListAdapter(private val viewModel: CategoryViewModel) :
     }
 
     fun updateList(newList: List<Thread>) {
-        if(items.size != newList.size){
-            items.clear()
-            items.addAll(newList)
-            notifyDataSetChanged()
-        }
+        items.clear()
+        items.addAll(newList)
+        itemsFull = ArrayList(newList)
+        notifyDataSetChanged()
+    }
 
+    override fun getFilter(): Filter {
+        return object : Filter() {
+            override fun performFiltering(constraint: CharSequence?): FilterResults {
+                val pattern = constraint.toString().toLowerCase(Locale.ROOT).trim()
+                val filteredList = ArrayList<Thread>()
+
+                if (pattern.isEmpty()) {
+                    items.addAll(itemsFull)
+                } else {
+                    itemsFull.forEach {
+                        if (
+                            it.subject.contains(pattern) ||
+                            it.num.contains(pattern)
+                        ) {
+                            filteredList.add(it)
+                        }
+                    }
+                }
+
+                val result = FilterResults()
+                result.values = filteredList
+                return result
+            }
+
+            override fun publishResults(constraint: CharSequence?, results: FilterResults?) {
+                val resultList = results as List<Thread>
+                items.clear()
+                items.addAll(resultList)
+                notifyDataSetChanged()
+            }
+        }
     }
 
     inner class ThreadViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
