@@ -6,21 +6,24 @@ import android.view.ViewGroup
 import android.widget.Filter
 import android.widget.Filterable
 import androidx.databinding.DataBindingUtil
+import androidx.lifecycle.ViewModel
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.bumptech.glide.request.RequestOptions
 import com.bumptech.glide.signature.ObjectKey
+import com.example.a2ch.databinding.FavouriteRowBinding
 import com.example.a2ch.databinding.ThreadRowBinding
 import com.example.a2ch.ui.threads.CategoryViewModel
 import kotlinx.android.synthetic.main.thread_row.view.*
 import com.example.a2ch.models.category.Thread
+import com.example.a2ch.ui.favourite.FavouritesViewModel
 import java.util.*
 import kotlin.collections.ArrayList
 
 
-class ThreadListAdapter(private val viewModel: CategoryViewModel) :
+class ThreadListAdapter(private val viewModel: ViewModel) :
     RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     private val items = ArrayList<Thread>()
     private var itemsFull = ArrayList<Thread>()
@@ -50,10 +53,18 @@ class ThreadListAdapter(private val viewModel: CategoryViewModel) :
 
     inner class ThreadViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         fun bind(item: Thread) {
-            DataBindingUtil.bind<ThreadRowBinding>(itemView)?.apply {
-                thread = item
-                viewmodel = viewModel
+            if(viewModel is CategoryViewModel){
+                DataBindingUtil.bind<ThreadRowBinding>(itemView)?.apply {
+                    thread = item
+                    viewmodel = viewModel
+                }
+            } else if (viewModel is FavouritesViewModel){
+                DataBindingUtil.bind<FavouriteRowBinding>(itemView)?.apply {
+                    thread = item
+                    viewmodel = viewModel
+                }
             }
+
 
         }
     }

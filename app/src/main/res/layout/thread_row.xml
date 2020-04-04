@@ -29,6 +29,7 @@
 
         <RelativeLayout
             android:clickable="true"
+
             android:focusable="true"
             android:onClick="@{(view) -> viewmodel.startPostsActivity(thread.num)}"
             android:padding="8dp"
